@@ -96,6 +96,7 @@ public class mcAttributeTypes extends mcDataObject
 		hideFromEdit("tid");
 		hideFromEdit("kind");
 		addLiteGroup();
+		tidyDates();
 		ArrayList<Map<String, String>> rowlist = doQuery("select * from attribute order by displayOrder ");
 		attributetypelist = new LinkedHashMap<String, mcAttributeType>();
 		for (Map<String, String> row : rowlist)
@@ -139,6 +140,21 @@ public class mcAttributeTypes extends mcDataObject
 		if (!doQuery("select attributeKey from attribute where displaygroups like '%L%'").isEmpty()) return;
 		for (String key : LITE_DEFAULT)
 			execute("update attribute set displaygroups = coalesce(displaygroups, '') || 'L' where attributeKey = ?", key);
+	}
+
+	// dates stored over the years in several forms ("month:'01'", "month:3",
+	// stray fields, year and day swapped) rewritten in the one form; only
+	// rows that change are written, so this costs nothing once done
+	private static void tidyDates()
+	{
+		for (Map<String, String> row : doQuery("select rowid, value from attributeValues where root in"
+				+ " (select attributeKey from attribute where dataType = 'date')"))
+		{
+			String value = row.get("value");
+			String tidy = mcDateDataType.normalise(value);
+			if (tidy != null && !tidy.equals(value))
+				execute("update attributeValues set value = ? where rowid = ?", tidy, Integer.valueOf(row.get("rowid")));
+		}
 	}
 
 	private static void hideFromEdit(String key)

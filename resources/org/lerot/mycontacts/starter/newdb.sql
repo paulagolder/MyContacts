@@ -22,7 +22,7 @@ INSERT INTO "attribute" VALUES ('position', 'Position', 'text', 16, 'all', 'EBS'
 INSERT INTO "attribute" VALUES ('tags', 'Tags', 'textlist', 90, 'all', 'EB');
 INSERT INTO "attribute" VALUES ('webpage', 'Webpage', 'http', 70, 'all', 'EB');
 INSERT INTO "attribute" VALUES ('fax', 'Fax', 'phone', 20, 'all', 'EBS');
-INSERT INTO "attribute" VALUES ('anniversary', 'Anniversary', 'date', 81, 'all', 'EB');
+INSERT INTO "attribute" VALUES ('anniversary', 'Anniversary', 'date', 81, 'all', 'EBL');
 INSERT INTO "attribute" VALUES ('note', 'Note', 'textlist', 90, 'all', 'EB');
 INSERT INTO "attribute" VALUES ('key', 'Key', 'text', 90, 'all', 'EB');
 INSERT INTO "attribute" VALUES ('kind', 'Kind', 'text', 90, 'all', '');

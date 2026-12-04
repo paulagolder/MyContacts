@@ -214,4 +214,18 @@ class ContactStoreTest
 		mcAttributeTypes.loadAttributeTypes();
 		assertFalse(mcAttributeTypes.findType("email").getDisplaygroup().contains("L"));
 	}
+
+	@Test
+	void aCouplesAnniversaryShowsWithItsQualifier()
+	{
+		new mcDataObject().doExecute("insert into attributeValues(cid, root, qualifier, value) values"
+				+ " (1, 'anniversary', 'wedding', '{year:1974, month:12, day:15, }')");
+		assertTrue(store.refresh());
+		ContactCard.Detail wedding = store.find(1).orElseThrow().details().stream()
+				.filter(d -> d.key().equals("anniversary")).findFirst().orElseThrow();
+		assertEquals("15 December 1974", wedding.text());
+		assertEquals("Wedding", wedding.label());
+		// a qualified phone still does not show
+		assertEquals(1, store.find(1).orElseThrow().details().stream().filter(d -> d.key().equals("email")).count());
+	}
 }

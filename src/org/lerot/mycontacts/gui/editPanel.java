@@ -297,6 +297,7 @@ public class editPanel extends jswVerticalPanel implements ActionListener
                     if (abox == null) break;
                     valuelist.put(abox.getTag(), abox.getText().trim());
                 }
+                if (edattribute.isType("date") && !validDate(valuelist)) return;
                 edattribute.getAttributevalue().setValue(valuelist, "now");
                 String newattributequalifier = atype.getText();
                 edattribute.updateQualifier(newattributequalifier);
@@ -1028,6 +1029,9 @@ public class editPanel extends jswVerticalPanel implements ActionListener
                                 String label = rfield.getLabel();
                                 String rvalue = arow.getValue();
                                 if (rvalue == null || rvalue.equals("null")) rvalue = " ";
+                                // a date's month in words; either is accepted back
+                                if (anattribute.isType("date") && fkey.equalsIgnoreCase("month"))
+                                    rvalue = mcDateDataType.monthName(rvalue);
                                 jswLabel keypanel = new jswLabel(label);
                                 attfieldeditbox[frow] = new jswTextBox(this, "edbox");
                                 attfieldeditbox[frow].setText(rvalue);
@@ -1282,5 +1286,22 @@ public class editPanel extends jswVerticalPanel implements ActionListener
         this.validate();
         //MyContacts.topgui.refreshView();
         MyContacts.topgui.getContentPane().validate();
+    }
+
+    // a date's month is 1-12 or a month's name, its day 1-31 and its year
+    // a number; says what is wrong if not
+    private boolean validDate(Map<String, String> fields)
+    {
+        String month = fields.getOrDefault("month", "").trim();
+        String day = fields.getOrDefault("day", "").trim();
+        String year = fields.getOrDefault("year", "").trim();
+        String problem = !month.isEmpty() && mcDateDataType.month(month) == null
+                ? "The month should be 1 to 12, or its name, such as March or Mar."
+                : !day.isEmpty() && !(day.matches("\\d{1,2}") && Integer.parseInt(day) >= 1 && Integer.parseInt(day) <= 31)
+                ? "The day should be 1 to 31."
+                : !year.isEmpty() && !year.matches("\\d{4}") ? "The year should have four figures, such as 1946."
+                : null;
+        if (problem != null) JOptionPane.showMessageDialog(this, problem, "Date", JOptionPane.WARNING_MESSAGE);
+        return problem == null;
     }
 }

@@ -195,10 +195,111 @@ public class mcDateDataType extends mcKeyValueDataType
 		return outxml;
 	}
 
+	// shown on the pages ("7 January 1946"); asked for with a separator, the
+	// sortable yyyy-mm-dd form
 	@Override
 	public String getFormattedValue(String value,String fmt)
 	{
+		if (fmt == null) return inWords(value);
 		return getFormattedDate(value,"-");
+	}
+
+	private static final String[] MONTHS = { "January", "February", "March", "April", "May", "June", "July",
+			"August", "September", "October", "November", "December" };
+
+	// the month 1-12 from "3", "03", "March", "mar" or "Sept"; null if it is none
+	public static Integer month(String text)
+	{
+		if (text == null) return null;
+		String t = text.trim().toLowerCase(Locale.ROOT).replaceAll("\\.$", "");
+		if (t.matches("\\d{1,2}"))
+		{
+			int m = Integer.parseInt(t);
+			return m >= 1 && m <= 12 ? m : null;
+		}
+		if (t.length() < 3) return null;
+		for (int i = 0; i < 12; i++)
+			if (MONTHS[i].toLowerCase(Locale.ROOT).startsWith(t)) return i + 1;
+		return null;
+	}
+
+	public static String monthName(String text)
+	{
+		Integer m = month(text);
+		return m == null ? text : MONTHS[m - 1];
+	}
+
+	// a stored date's year, month and day, as digits without leading zeros
+	// ("" where not known). A year and day stored the wrong way round
+	// (year 14, day 2007) are swapped. Null if it cannot be read as a date
+	public static Map<String, String> fields(String value)
+	{
+		if (value == null || value.isBlank()) return null;
+		Map<String, String> in = new HashMap<String, String>();
+		if (isArray(value))
+		{
+			Map<String, String> parsed = parseArray(value);
+			if (parsed == null) return null;
+			for (Map.Entry<String, String> e : parsed.entrySet())
+				in.put(e.getKey().trim().toLowerCase(Locale.ROOT),
+						e.getValue() == null ? "" : e.getValue().replaceAll("['\"]", "").trim());
+		} else
+		{
+			Vector<String> parts = mcUtilities.datetoVector(value);
+			if (parts == null || parts.size() != 3) return null;
+			in.put("year", parts.get(0).trim());
+			in.put("month", parts.get(1).trim());
+			in.put("day", parts.get(2).trim());
+		}
+		String year = number(in.get("year")), day = number(in.get("day"));
+		String month = in.getOrDefault("month", "").trim();
+		Integer m = month(month);
+		if (!month.isEmpty() && m == null) return null;
+		if (year == null || day == null) return null;
+		if (day.length() == 4 && year.length() <= 2)
+		{
+			String swap = year;
+			year = day;
+			day = swap;
+		}
+		Map<String, String> out = new LinkedHashMap<String, String>();
+		out.put("year", year);
+		out.put("month", m == null ? "" : String.valueOf(m));
+		out.put("day", day);
+		return out;
+	}
+
+	// digits without leading zeros, "" if empty, null if not a number
+	private static String number(String text)
+	{
+		if (text == null || text.isBlank()) return "";
+		String t = text.trim();
+		if (!t.matches("\\d+")) return null;
+		t = t.replaceFirst("^0+(?=\\d)", "");
+		return t.equals("0") ? "" : t;
+	}
+
+	// the date as stored: "{year:1946, month:1, day:7, }"; a value that is not
+	// a readable date is left as it is
+	public static String normalise(String value)
+	{
+		Map<String, String> f = fields(value);
+		return f == null ? value : mcTextListDataType.makestring(f);
+	}
+
+	// "7 January 1946", "25 September" (year unknown), "March 1950" or "1946"
+	public static String inWords(String value)
+	{
+		Map<String, String> f = fields(value);
+		if (f == null) return value;
+		StringBuilder out = new StringBuilder();
+		if (!f.get("month").isEmpty())
+		{
+			if (!f.get("day").isEmpty()) out.append(f.get("day")).append(' ');
+			out.append(MONTHS[Integer.parseInt(f.get("month")) - 1]);
+		}
+		if (!f.get("year").isEmpty()) out.append(out.length() > 0 ? " " : "").append(f.get("year"));
+		return out.toString();
 	}
 
 	@Override

@@ -61,7 +61,7 @@ class VcardImportTest
 		assertEquals(List.of(
 				"address/ = { street:'12 Oak Road' , city:'Bristol' , postcode:'BS1 4AA' , country:'United Kingdom' ,  }",
 				"address/holiday = { street:'5 Mill Lane, Flat 2' , city:'Bath' , postcode:'BA1 1AA' , country:'United Kingdom' ,  }",
-				"birthday/ = { year:'1980' , month:'5' , day:'17' ,  }",
+				"birthday/ = {year:1980, month:5, day:17, }",
 				"department/ = Acme Ltd",
 				"email/home = jane.doe@example.com",
 				"email/work = jane@work.example.com",
@@ -79,7 +79,7 @@ class VcardImportTest
 	{
 		new mcImportVcard(file).importall(false, null);
 		int sean = cid("O'Neill  Seán");
-		assertTrue(details(sean).contains("birthday/ = { month:'11' , day:'3' ,  }"), details(sean).toString());
+		assertTrue(details(sean).contains("birthday/ = {year:, month:11, day:3, }"), details(sean).toString());
 		// Google's own group is not a tag
 		assertFalse(details(sean).stream().anyMatch(d -> d.startsWith("tags/")), details(sean).toString());
 	}

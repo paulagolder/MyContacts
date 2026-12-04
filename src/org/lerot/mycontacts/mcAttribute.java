@@ -155,6 +155,14 @@ public class mcAttribute extends mcDataObject
         System.out.println(" attribute deleted ");
     }
 
+    // the value as written to the database: a date always in one form,
+    // "{year:1946, month:1, day:7, }", however it was typed or imported
+    private String storedValue()
+    {
+        String value = getValue();
+        return isType("date") ? mcDateDataType.normalise(value) : value;
+    }
+
     public void dbinsertAttribute()
     {
         PreparedStatement st;
@@ -166,7 +174,7 @@ public class mcAttribute extends mcDataObject
             st.setInt(1, cid);
             st.setString(2, getRoot());
             st.setString(3, getQualifier());
-            st.setString(4, getValue());
+            st.setString(4, storedValue());
             st.setString(5, getDateTime());
             st.executeUpdate();
             st.close();
@@ -200,7 +208,7 @@ public class mcAttribute extends mcDataObject
         {
             getConnection();
             st = conn().prepareStatement(query);
-            st.setString(1, getValue());
+            st.setString(1, storedValue());
             st.setString(2, getDateTime());
             st.setInt(3, cid);
             st.setString(4, getRoot());
@@ -225,7 +233,7 @@ public class mcAttribute extends mcDataObject
                     + " WHERE   cid = ?  and root = ? and qualifier = ?  ";
             getConnection();
             st = conn().prepareStatement(query);
-            st.setString(1, getValue());
+            st.setString(1, storedValue());
             String update = getAttributevalue().getUpdate();
             if (update == null || update.isEmpty())
             {

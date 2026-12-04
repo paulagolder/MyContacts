@@ -145,8 +145,37 @@ public class ContactStore
 				}
 			if (text != null)
 				details.add(new ContactCard.Detail(key, mcAttributeTypes.labelOf(key), type.getDataTypeKey(), text));
+			// a date also shows with its qualifier as the label, such as a
+			// couple's anniversary marked "Wedding"
+			if ("date".equals(type.getDataTypeKey()))
+				for (mcAttribute att : qualified(c, key))
+				{
+					String dated = text(att, "date");
+					if (dated != null)
+						details.add(new ContactCard.Detail(key, capitalised(att.getQualifier()), "date", dated));
+				}
 		}
 		return new ContactCard(c.getCID(), listName(c), name(c), addressFrom, List.copyOf(details));
+	}
+
+	// the contact's details of this type that have a qualifier, by qualifier
+	private static List<mcAttribute> qualified(mcContact c, String key)
+	{
+		List<mcAttribute> found = new ArrayList<>();
+		for (Map.Entry<String, mcAttribute> e : c.getAttributes().entrySet())
+		{
+			mcAttribute att = e.getValue();
+			if (att.getRoot().equalsIgnoreCase(key) && att.getQualifier() != null && !att.getQualifier().isBlank())
+				found.add(att);
+		}
+		found.sort(Comparator.comparing(mcAttribute::getQualifier, String.CASE_INSENSITIVE_ORDER));
+		return found;
+	}
+
+	private static String capitalised(String s)
+	{
+		s = s.trim();
+		return s.substring(0, 1).toUpperCase(Locale.UK) + s.substring(1);
 	}
 
 	// a detail as the card shows it, by its kind of data; null if empty or
