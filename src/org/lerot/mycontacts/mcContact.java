@@ -281,24 +281,47 @@ public class mcContact extends mcDataObject implements Comparable<mcContact>
         return result;
     }
 
+    /*
+     * The contact's own address or, if it has none (or only an empty one),
+     * that of a group it is a member of, following the groups up as far as
+     * needed: a girlfriend who is a member of Sam, who is a member of
+     * Tim & Claire, has Tim & Claire's address. Null if none is found.
+     */
     public mcAttribute getAddress()
     {
-        mcAttribute anattribute = getAttributebyKey("address");
-        if (anattribute == null)
+        return getAddress(new HashSet<Integer>());
+    }
+
+    private mcAttribute getAddress(Set<Integer> seen)
+    {
+        if (!seen.add(getCID())) return null; // a loop of groups
+        mcAttribute own = getAttributebyKey("address");
+        if (hasAddressLines(own)) return own;
+        for (Entry<String, mcAttribute> entry : attributes.entrySet())
         {
-            mcAttribute org = getAttributebyKey("memberof");
-            if (org != null)
+            mcAttribute link = entry.getValue();
+            if (!link.getRoot().equalsIgnoreCase("memberof")) continue;
+            mcContact group;
+            try
             {
-                String orgtid = org.getValue();
-                mcContact orgcontact = MyContacts.selbox.getAllcontactlist()
-                        .FindbystrID(orgtid);
-                if (orgcontact != null)
-                {
-                    anattribute = orgcontact.getAttributebyKey("address");
-                }
+                group = getContact(String.valueOf(Integer.parseInt(link.getValue().trim())));
+            } catch (RuntimeException e)
+            {
+                continue;
             }
+            mcAttribute found = group == null ? null : group.getAddress(seen);
+            if (found != null) return found;
         }
-        return anattribute;
+        return null;
+    }
+
+    // an address with at least one line filled in ("{ }" has none)
+    private static boolean hasAddressLines(mcAttribute address)
+    {
+        if (address == null || address.isEmpty()
+                || !(address.getDataType() instanceof mcAddressDataType type)) return false;
+        String block = type.getBlockFormattedValue(address.getValue(), "\n", false);
+        return block != null && !block.isBlank();
     }
 
     public mcAttribute getAttribute(String attroot, String qualifier)

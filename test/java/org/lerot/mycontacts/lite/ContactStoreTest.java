@@ -228,4 +228,33 @@ class ContactStoreTest
 		// a qualified phone still does not show
 		assertEquals(1, store.find(1).orElseThrow().details().stream().filter(d -> d.key().equals("email")).count());
 	}
+
+	// Carol, with an empty address, is a member of Bob, who has no address and
+	// is a member of Alice: like Cloe, of Sam, of Tim & Claire
+	private void carolIsBobsPartner()
+	{
+		mcDataObject db = new mcDataObject();
+		db.doExecute("delete from attributeValues where root = 'hasmember'");
+		db.doExecute("insert into attributeValues(cid, root, qualifier, value) values (3, 'memberof', '000002', '000002')");
+		db.doExecute("insert into attributeValues(cid, root, qualifier, value) values (3, 'address', '', '{ }')");
+	}
+
+	@Test
+	void anAddressIsFoundThroughAGroupOfAGroup()
+	{
+		carolIsBobsPartner();
+		store.refresh();
+		ContactCard carol = store.find(3).orElseThrow();
+		assertEquals(store.find(1).orElseThrow().address(), carol.address());
+		assertEquals("Alice Smith", carol.addressFrom());
+	}
+
+	@Test
+	void labelsFindTheAddressThroughAGroupOfAGroup()
+	{
+		carolIsBobsPartner();
+		org.lerot.mycontacts.mcAttribute address = org.lerot.mycontacts.mcContact.getContact("3").getAddress();
+		assertNotNull(address);
+		assertTrue(address.getValue().contains("1 High Street"), address.getValue());
+	}
 }

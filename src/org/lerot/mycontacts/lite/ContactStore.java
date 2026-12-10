@@ -72,7 +72,7 @@ public class ContactStore
 		Map<Integer, List<Integer>> groups = groups(contacts.values());
 		List<ContactCard> loaded = new ArrayList<>();
 		for (mcContact contact : contacts.values())
-			loaded.add(card(contact, groups.getOrDefault(contact.getCID(), List.of()), contacts));
+			loaded.add(card(contact, groups, contacts));
 		loaded.sort(Comparator.comparing(ContactCard::listName, String.CASE_INSENSITIVE_ORDER));
 		cards = List.copyOf(loaded);
 	}
@@ -119,30 +119,33 @@ public class ContactStore
 	// shown in the card's heading, whatever their Lite tick
 	private static final Set<String> HEADING = Set.of("name", "photo");
 
-	static ContactCard card(mcContact c, List<Integer> groupIds, Map<Integer, mcContact> contacts)
+	static ContactCard card(mcContact c, Map<Integer, List<Integer>> groups, Map<Integer, mcContact> contacts)
 	{
+		List<Integer> groupIds = groups.getOrDefault(c.getCID(), List.of());
 		String addressFrom = null;
 		List<ContactCard.Detail> details = new ArrayList<>();
 		// the types ticked for Lite, in display order
 		for (mcAttributeType type : mcAttributeTypes.getAll().values())
 		{
 			String key = type.getKey();
-			String groups = type.getDisplaygroup();
-			if (HEADING.contains(key) || groups == null || !groups.contains("L")) continue;
+			String shown = type.getDisplaygroup();
+			if (HEADING.contains(key) || shown == null || !shown.contains("L")) continue;
 			String text = text(c.getAttribute(key, ""), type.getDataTypeKey());
-			// no address of its own: that of the first group (with one) it belongs to
+			// no address of its own: that of the nearest group with one,
+			// following groups of groups (Cloe, of Sam, of Tim & Claire)
 			if (text == null && key.equals("address"))
-				for (int gid : groupIds)
+			{
+				Set<Integer> seen = new HashSet<>(Set.of(c.getCID()));
+				Deque<Integer> next = new ArrayDeque<>(groupIds);
+				while (text == null && !next.isEmpty())
 				{
-					mcContact group = contacts.get(gid);
-					if (group == null || group == c) continue;
+					mcContact group = contacts.get(next.poll());
+					if (group == null || !seen.add(group.getCID())) continue;
 					text = text(group.getAttribute("address", ""), type.getDataTypeKey());
-					if (text != null)
-					{
-						addressFrom = name(group);
-						break;
-					}
+					if (text != null) addressFrom = name(group);
+					else next.addAll(groups.getOrDefault(group.getCID(), List.of()));
 				}
+			}
 			if (text != null)
 				details.add(new ContactCard.Detail(key, mcAttributeTypes.labelOf(key), type.getDataTypeKey(), text));
 			// a date also shows with its qualifier as the label, such as a
