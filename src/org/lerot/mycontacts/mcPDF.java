@@ -14,6 +14,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Arrays;
 import java.util.Map;
@@ -300,7 +301,8 @@ public class mcPDF
 	{
 		try
 		{
-			HashMap<String, Map<String, String>> addlist = new HashMap<String, Map<String, String>>();
+			// in the file's order, for the list on Print Labels
+			LinkedHashMap<String, Map<String, String>> addlist = new LinkedHashMap<String, Map<String, String>>();
 			SAXReader reader = SAXReader.createDefault();
 			org.dom4j.Document doc = reader
 					.read(MyContacts.settingsdir + "/labelTemplates.xml");

@@ -68,6 +68,10 @@ public class labelprintPanel extends jswVerticalPanel implements ActionListener,
         {
             layoutpanel.addItem(entry.getKey()); // paul fixing
         }
+        // room for names such as "Blick RS232117"
+        layoutpanel.setStyleAttribute("mywidth", 200);
+        layoutpanel.applyStyle();
+        if (MyContacts.labeltemplates.containsKey("Avery L7160")) layoutpanel.setSelected("Avery L7160");
         optionbar.add(layoutpanel);
         startpos = new jswThumbwheel(this, "Start Position", 1, 10);
         //	startpos.setValue(1);
