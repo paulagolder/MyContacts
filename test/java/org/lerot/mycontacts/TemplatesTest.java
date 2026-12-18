@@ -23,8 +23,8 @@ class TemplatesTest
 	{
 		Map<String, Map<String, String>> labels = mcPDF.readTemplates();
 		assertNotNull(labels);
-		assertEquals("3", labels.get("3by7").get("ncols"));
-		assertEquals("7", labels.get("3by7").get("nrows"));
+		assertEquals("3", labels.get("3by7c").get("ncols"));
+		assertEquals("7", labels.get("3by7c").get("nrows"));
 	}
 
 	@Test

@@ -1,19 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <labels>
-    <label key="3by7" >
-        <parameter key = "rotate" value = "false" />
-        <parameter key = "nrows" value = "7" />
-        <parameter key = "ncols" value = "3" />
-        <parameter key = "leftmargin" value = "10" />
-        <parameter key = "topmargin" value = "30" />
-        <parameter key = "bottommargin" value = "30" />
-        <parameter key = "rightmargin" value = "10" />
-        <parameter key = "toppadding" value = "10" />
-        <parameter key = "leftpadding" value = "10" />
-        <parameter key = "rightpadding" value = "5" />
-        <parameter key = "bottompadding" value = "5" />
-        <parameter key = "font" value = "smallNormal" />
-   </label>
    <label key="2by4" >
         <parameter key = "rotate" value = "false" />
         <parameter key = "nrows" value = "4" />
@@ -55,20 +41,6 @@
         <parameter key = "rightpadding" value = "200" />
         <parameter key = "bottompadding" value = "200" />
         <parameter key = "font" value = "largeBold" />
-   </label>
-   <label key="3by7b" >
-        <parameter key = "rotate" value = "false" />
-        <parameter key = "nrows" value = "7" />
-        <parameter key = "ncols" value = "3" />
-        <parameter key = "leftmargin" value = "30" />
-        <parameter key = "topmargin" value = "25" />
-        <parameter key = "bottommargin" value = "10" />
-        <parameter key = "rightmargin" value = "10" />
-        <parameter key = "toppadding" value = "15" />
-        <parameter key = "leftpadding" value = "20" />
-        <parameter key = "rightpadding" value = "5" />
-        <parameter key = "bottompadding" value = "5" />
-        <parameter key = "font" value = "smallNormal" />
    </label>
    <label key="3by7c" >
         <parameter key = "rotate" value = "false" />
@@ -112,5 +84,42 @@
         <parameter key = "bottompadding" value = "5" />
         <parameter key = "font" value = "smallNormal" />
    </label>
+   <!-- Avery L7160: 21 per A4 sheet, 63.5 x 38.1 mm. Sizes in mm, as in
+        Word's Label Options > Details or LibreOffice's Labels > Format -->
+   <label key="Avery L7160" >
+        <parameter key = "units" value = "mm" />
+        <parameter key = "ncols" value = "3" />
+        <parameter key = "nrows" value = "7" />
+        <parameter key = "topmargin" value = "15.15" />
+        <parameter key = "leftmargin" value = "7.21" />
+        <parameter key = "labelwidth" value = "63.5" />
+        <parameter key = "labelheight" value = "38.1" />
+        <parameter key = "hpitch" value = "66.04" />
+        <parameter key = "vpitch" value = "38.1" />
+        <parameter key = "toppadding" value = "5" />
+        <parameter key = "leftpadding" value = "6" />
+        <parameter key = "rightpadding" value = "3" />
+        <parameter key = "bottompadding" value = "2" />
+        <parameter key = "font" value = "smallNormal" />
+   </label>
+   <!-- Blick RS232117: 21 per A4 sheet, 63.5 x 38.2 mm. The packet gives
+        only the label size: the margins and column pitch assume no gap
+        between rows and columns spaced like Avery L7160; measure a sheet
+        and correct them if the labels are off -->
+   <label key="Blick RS232117" >
+        <parameter key = "units" value = "mm" />
+        <parameter key = "ncols" value = "3" />
+        <parameter key = "nrows" value = "7" />
+        <parameter key = "topmargin" value = "14.8" />
+        <parameter key = "leftmargin" value = "7.21" />
+        <parameter key = "labelwidth" value = "63.5" />
+        <parameter key = "labelheight" value = "38.2" />
+        <parameter key = "hpitch" value = "66.04" />
+        <parameter key = "vpitch" value = "38.2" />
+        <parameter key = "toppadding" value = "5" />
+        <parameter key = "leftpadding" value = "6" />
+        <parameter key = "rightpadding" value = "3" />
+        <parameter key = "bottompadding" value = "2" />
+        <parameter key = "font" value = "smallNormal" />
+   </label>
 </labels>
-

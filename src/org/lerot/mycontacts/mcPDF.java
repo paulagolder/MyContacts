@@ -1,9 +1,11 @@
 package org.lerot.mycontacts;
 
 import com.itextpdf.text.*;
+import com.itextpdf.text.pdf.ColumnText;
 import com.itextpdf.text.pdf.PdfContentByte;
 import com.itextpdf.text.pdf.PdfPCell;
 import com.itextpdf.text.pdf.PdfPTable;
+import com.itextpdf.text.pdf.PdfPageEventHelper;
 import com.itextpdf.text.pdf.PdfWriter;
 import org.dom4j.Node;
 import org.dom4j.io.SAXReader;
@@ -13,6 +15,7 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Arrays;
 import java.util.Map;
 
 
@@ -62,6 +65,18 @@ public class mcPDF
 		{
 			writer = PdfWriter.getInstance(document,
 					new FileOutputStream(outfile));
+			// each page names its template in the top margin, so a sheet
+			// that prints off its labels shows which template to adjust
+			writer.setPageEvent(new PdfPageEventHelper()
+			{
+				@Override
+				public void onEndPage(PdfWriter w, Document d)
+				{
+					if (templateName == null) return;
+					ColumnText.showTextAligned(w.getDirectContent(), Element.ALIGN_LEFT,
+							new Phrase(templateName, marginFont), 10 * 72f / 25.4f, a4h - 7 * 72f / 25.4f, 0);
+				}
+			});
 			// canvas = writer.getDirectContent();
 		} catch (FileNotFoundException | DocumentException e)
 		{
@@ -312,8 +327,13 @@ public class mcPDF
 		return null;
 	}
 
+	// the template's name, printed in the top margin of each page
+	private String templateName;
+	private static final Font marginFont = new Font(Font.FontFamily.HELVETICA, 7, Font.NORMAL, BaseColor.GRAY);
+
 	public void setLayout(String layout)
 	{
+		templateName = layout;
 		Map<String, String> tlayout = MyContacts.labeltemplates.get(layout);
 		ncols = mcUtilities.toInteger(tlayout.get("ncols"));
 		if(ncols==3)
@@ -323,6 +343,11 @@ public class mcPDF
 		 else if (ncols==1)
 			collist = new float[] { 1};
 
+		if ("mm".equalsIgnoreCase(tlayout.get("units")))
+		{
+			setSheetLayout(tlayout);
+			return;
+		}
 		rotate = mcUtilities.toBoolean(tlayout.get("rotate"));
 		nrows = mcUtilities.toInteger(tlayout.get("nrows"));
 		rm = mcUtilities.toFloat(tlayout.get("rightmargin"));
@@ -360,6 +385,52 @@ public class mcPDF
 	}
 
 	
+
+	/*
+	 * A sheet described the standard way, as in Word's Label Options or
+	 * LibreOffice's Labels > Format, in mm from the packet or the maker's
+	 * template: the margins to the first label, each label's width and
+	 * height, the pitch from one label to the next (label plus any gap),
+	 * and the number across and down. The padding places the address
+	 * inside each label.
+	 */
+	private void setSheetLayout(Map<String, String> t)
+	{
+		ncols = mcUtilities.toInteger(t.get("ncols"));
+		nrows = mcUtilities.toInteger(t.get("nrows"));
+		ncells = nrows * ncols;
+		rotate = mcUtilities.toBoolean(t.get("rotate"));
+		border = mcUtilities.toBoolean(t.get("border"));
+		float width = mm(t, "labelwidth", 0), height = mm(t, "labelheight", 0);
+		float hpitch = mm(t, "hpitch", width), vpitch = mm(t, "vpitch", height);
+		lm = mm(t, "leftmargin", 0);
+		tm = mm(t, "topmargin", 0);
+		// every column a pitch wide but the last, which is just the label
+		collist = new float[ncols];
+		Arrays.fill(collist, hpitch);
+		collist[ncols - 1] = width;
+		tw = (ncols - 1) * hpitch + width;
+		rm = a4w - lm - tw;
+		cellwidth = hpitch;
+		cellheight = vpitch;
+		// the rows fill the page exactly, so no bottom margin to push the
+		// last one onto a new page
+		bm = 0;
+		pt = mm(t, "toppadding", 0);
+		pl = mm(t, "leftpadding", 0);
+		// the gap after a label is padding, so the address keeps off it
+		pr = mm(t, "rightpadding", 0) + (hpitch - width);
+		pb = mm(t, "bottompadding", 0) + (vpitch - height);
+		selectedfont = "largeBold".equalsIgnoreCase(t.get("font")) ? largeBold : smallNormal;
+	}
+
+	// a template's value in mm, as points (1/72 inch) for the PDF
+	private static float mm(Map<String, String> t, String key, float otherwise)
+	{
+		String value = t.get(key);
+		if (value == null || value.isBlank()) return otherwise;
+		return Float.parseFloat(value.trim()) * 72f / 25.4f;
+	}
 
 	public void setTitle(String atitle)
 	{
