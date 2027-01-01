@@ -223,6 +223,13 @@ public class mcAttribute extends mcDataObject
 
     }
 
+    // saves the value and a new qualifier: the row is found by the qualifier it had, then moved
+    public void dbupdateAttribute(String newqualifier)
+    {
+        dbupdateAttribute();
+        updateQualifier(newqualifier);
+    }
+
     public void dbupsertAttribute()
     {
         try

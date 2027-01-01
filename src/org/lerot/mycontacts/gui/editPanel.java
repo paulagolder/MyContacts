@@ -282,10 +282,10 @@ public class editPanel extends jswVerticalPanel implements ActionListener
             } else if (action.equals("UPDATEATTRIBUTE"))
             {
                 String newattributevalue = atteditbox.getText();
-                String newattributequalifier = atype.getText();
-                edattribute.setQualifier(newattributequalifier);
+                String newattributequalifier = atype.getText().trim();
+                if (qualifierTaken(selcontact, newattributequalifier)) return;
                 edattribute.getAttributevalue().setValue(newattributevalue, "now");
-                edattribute.dbupdateAttribute();
+                edattribute.dbupdateAttribute(newattributequalifier);
                 edit = "";
                 // System.out.println(" attribute "+edattribute.getRoot()+"
                 // update to.. " + newattributevalue);
@@ -298,10 +298,10 @@ public class editPanel extends jswVerticalPanel implements ActionListener
                     valuelist.put(abox.getTag(), abox.getText().trim());
                 }
                 if (edattribute.isType("date") && !validDate(valuelist)) return;
+                String newattributequalifier = atype.getText().trim();
+                if (qualifierTaken(selcontact, newattributequalifier)) return;
                 edattribute.getAttributevalue().setValue(valuelist, "now");
-                String newattributequalifier = atype.getText();
-                edattribute.updateQualifier(newattributequalifier);
-                edattribute.dbupdateAttribute();
+                edattribute.dbupdateAttribute(newattributequalifier);
                 if (edattribute.getRoot().equals("name"))
                 {
                     if (selcontact.getTID().equals("new contact"))
@@ -1290,6 +1290,26 @@ public class editPanel extends jswVerticalPanel implements ActionListener
 
     // a date's month is 1-12 or a month's name, its day 1-31 and its year
     // a number; says what is wrong if not
+    // true, after saying so, if the contact already has another of this type with that qualifier
+    private boolean qualifierTaken(mcContact contact, String qualifier)
+    {
+        String root = edattribute.getRoot();
+        String key = qualifier.isEmpty() ? root : root + "/" + qualifier;
+        if (key.equalsIgnoreCase(edattribute.getKey())) return false;
+        for (Entry<String, mcAttribute> anentry : contact.getAttributes().entrySet())
+        {
+            mcAttribute other = anentry.getValue();
+            if (other != null && other != edattribute && other.getKey().equalsIgnoreCase(key))
+            {
+                String called = qualifier.isEmpty() ? "with no qualifier" : "called " + qualifier;
+                JOptionPane.showMessageDialog(this, "This contact already has a " + edattribute.getTypeLabel()
+                        + " " + called + ".\nChange or delete that one first.");
+                return true;
+            }
+        }
+        return false;
+    }
+
     private boolean validDate(Map<String, String> fields)
     {
         String month = fields.getOrDefault("month", "").trim();
